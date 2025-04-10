@@ -45,4 +45,5 @@ add_subdirectory(TD)
 
 if(NOT PICO_SDK_PATH)
     add_subdirectory(TOOLS/REMIX)
+    add_subdirectory(TOOLS/NETRELAY)
 endif()
