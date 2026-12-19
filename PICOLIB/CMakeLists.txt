@@ -131,7 +131,7 @@ endif()
 
 # workaround missing PSRAM defines
 if(PICO_BOARD STREQUAL "solderparty_rp2350_stamp_xl")
-    target_compile_definitions(PACEPico2 PRIVATE
+    target_compile_definitions(picolib PUBLIC
         PICO_PSRAM_CS_PIN=8
         PICO_AUTO_DETECT_PSRAM_SIZE=1
     )
