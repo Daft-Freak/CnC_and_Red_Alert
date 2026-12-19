@@ -135,8 +135,6 @@ if(PICO_BOARD STREQUAL "solderparty_rp2350_stamp_xl")
         PICO_PSRAM_CS_PIN=8
         PICO_AUTO_DETECT_PSRAM_SIZE=1
     )
-
-    pico_override_psram_size(picolib 8388608) # static allocations need the size
 endif()
 
 if(PICO_CYW43_SUPPORTED)

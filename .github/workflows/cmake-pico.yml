@@ -25,6 +25,7 @@ jobs:
           - os: ubuntu-latest
             build_type: Release
             board: solderparty_rp2350_stamp_xl
+            extra_cmake_args: -DPICO_PSRAM_SIZE_BYTES=8388608
           - os: ubuntu-latest
             build_type: Release
             board: adafruit_fruit_jam
@@ -68,6 +69,7 @@ jobs:
         -DPICO_SDK_PATH=${{ github.workspace }}/pico-sdk
         -DPICO_BOARD=${{ matrix.board }}
         -DEXTRA_BOARD=${{ matrix.extra_board }}
+        ${{ matrix.extra_cmake_args }}
         -S ${{ github.workspace }}
 
     - name: Build
