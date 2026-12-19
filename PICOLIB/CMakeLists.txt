@@ -31,7 +31,6 @@ add_library(picolib STATIC
     # driver code borrows a lot from the 32blit-sdk
     driver/dvi.c
     driver/filesystem.cpp
-    driver/psram.c
     driver/storage.cpp
     driver/usb_hid.cpp
     driver/wifi_nina.cpp
@@ -105,7 +104,7 @@ target_include_directories(picolib PUBLIC ${CMAKE_CURRENT_LIST_DIR})
 target_include_directories(picolib PRIVATE ${CMAKE_CURRENT_LIST_DIR}/driver)
 
 target_link_libraries(picolib PUBLIC
-    hardware_dma hardware_flash hardware_i2c hardware_pio hardware_pwm hardware_spi
+    hardware_dma hardware_flash hardware_i2c hardware_pio hardware_psram hardware_pwm hardware_spi
     pico_multicore pico_stdlib
     tinyusb_host
 )
@@ -127,6 +126,14 @@ if(EXTRA_BOARD STREQUAL "display_pack")
         PICO_DEFAULT_UART=1
         PICO_DEFAULT_UART_TX_PIN=4
         PICO_DEFAULT_UART_RX_PIN=5
+    )
+endif()
+
+# workaround missing PSRAM defines
+if(PICO_BOARD STREQUAL "solderparty_rp2350_stamp_xl")
+    target_compile_definitions(PACEPico2 PRIVATE
+        PICO_PSRAM_CS_PIN=8
+        PICO_AUTO_DETECT_PSRAM_SIZE=1
     )
 endif()
 

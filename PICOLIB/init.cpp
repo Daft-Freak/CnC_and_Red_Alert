@@ -6,11 +6,11 @@
 #ifdef WIFI_ENABLED
 #include "pico/cyw43_arch.h"
 #endif
+#include "hardware/psram.h"
 
 #include "config.h"
 #include "driver/audio.h"
 #include "display.h"
-#include "psram.h"
 #include "storage.h"
 #include "mem.h"
 #include "wifi_nina.h"
@@ -21,20 +21,6 @@
 static FATFS fs;
 
 extern const uint8_t asset_tall_font[];
-
-#if defined(ADAFRUIT_FRUIT_JAM)
-#define PSRAM_CS_PIN 47
-#elif defined(PIMORONI_PICO_PLUS2_RP2350)
-#define PSRAM_CS_PIN PIMORONI_PICO_PLUS2_PSRAM_CS_PIN
-#elif defined(PIMORONI_PICO_PLUS2_W_RP2350)
-#define PSRAM_CS_PIN PIMORONI_PICO_PLUS2_W_PSRAM_CS_PIN
-#elif defined(PIMORONI_TUFTY2350)
-#define PSRAM_CS_PIN BW_PSRAM_CS
-#elif defined(SOLDERPARTY_RP2350_STAMP_XL)
-#define PSRAM_CS_PIN 8
-#else
-#error "No PSRAM CS!"
-#endif
 
 static void __not_in_flash_func(Core1_Main)()
 {
@@ -129,7 +115,10 @@ void Pico_Init(const char *basedir)
 
     stdio_init_all();
 
-    size_t psramSize = psram_init(PSRAM_CS_PIN);
+    // HSTX init might've just messed with the clocks so reconfigure RSRAM
+    psram_configure_params(PICO_DEFAULT_PSRAM_MAX_FREQ, PICO_DEFAULT_PSRAM_MAX_SELECT, PICO_DEFAULT_PSRAM_MIN_DESELECT);
+    psram_reinitialize();
+    size_t psramSize = psram_get_size();
     printf("detected %i bytes PSRAM\n", psramSize);
     PSRAM_Alloc_Init(psramSize);
 

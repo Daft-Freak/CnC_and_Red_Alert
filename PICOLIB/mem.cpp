@@ -1,10 +1,9 @@
 #include <malloc.h>
 #include <string.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "memflag.h"
-
-#include "psram.h"
 
 void (*Memory_Error)(void) = NULL;
 void (*Memory_Error_Exit)(char *string) = NULL;
