@@ -178,9 +178,6 @@ if(PICO_SDK_PATH)
 	)
 	target_include_directories(raspberrian-dawn PRIVATE ../RA) # should probably structure this better
 	target_link_libraries(raspberrian-dawn PRIVATE port picolib vqa32)
-	
-	set_target_properties(raspberrian-dawn PROPERTIES PICO_TARGET_LINKER_SCRIPT ${CMAKE_CURRENT_LIST_DIR}/../PICOLIB/memmap.ld)
-	pico_add_link_depend(raspberrian-dawn ${CMAKE_CURRENT_LIST_DIR}/../PICOLIB/memmap.ld)
 
 	pico_enable_stdio_uart(raspberrian-dawn 1)
 	pico_add_extra_outputs(raspberrian-dawn)

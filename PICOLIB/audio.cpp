@@ -48,7 +48,7 @@ int StreamLowImpact;
 
 static int ScoreVolume = 255;
 
-[[gnu::section(".psram_data")]] static int16_t psram_sample_buffers[MAX_SFX * STREAM_SAMPLES];
+[[gnu::section(".psram_uninitialised.x")]] static int16_t psram_sample_buffers[MAX_SFX * STREAM_SAMPLES];
 
 static AudioCallback ExtraCallback = NULL;
 

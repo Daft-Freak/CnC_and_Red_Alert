@@ -131,7 +131,7 @@ void Pico_Init(const char *basedir)
 
     size_t psramSize = psram_init(PSRAM_CS_PIN);
     printf("detected %i bytes PSRAM\n", psramSize);
-    PSRAM_Alloc_Init();
+    PSRAM_Alloc_Init(psramSize);
 
     // reset fruit jam peripherals
 #ifdef ADAFRUIT_FRUIT_JAM

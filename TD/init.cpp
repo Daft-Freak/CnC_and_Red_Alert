@@ -1951,7 +1951,7 @@ extern LPDIRECTSOUND			SoundObject;
 extern	LPDIRECTSOUNDBUFFER  PrimaryBufferPtr;
 #endif
 #ifdef PICO_BUILD
-[[gnu::section(".psram_data")]] static uint8_t AudioBuf[32768];
+[[gnu::section(".psram_uninitialised.x")]] static uint8_t AudioBuf[32768];
 #endif
 void Anim_Init(void)
 {

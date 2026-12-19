@@ -934,7 +934,7 @@ GraphicViewPortClass	SeenBuff(&VisiblePage, 0,0,640,480);
 GraphicBufferClass		ModeXBuff;
 GraphicViewPortClass	HidPage(&HiddenPage, 0,0,640,480);
 #ifdef PICO_BUILD
-[[gnu::section(".psram_data")]] static uint8_t SysMemData[320*200];
+[[gnu::section(".psram_uninitialised.x")]] static uint8_t SysMemData[320*200];
 GraphicBufferClass		SysMemPage(DEFAULT_SCREEN_WIDTH, 200, SysMemData);
 #else
 GraphicBufferClass		SysMemPage(DEFAULT_SCREEN_WIDTH, 200, (void*)NULL);

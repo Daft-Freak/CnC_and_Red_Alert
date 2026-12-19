@@ -90,7 +90,7 @@ void const * Beepy6;
 int ControlQ;	// cheat key to skip past score/mapsel screens
 bool StillUpdating;
 #ifdef PICO_BUILD
-[[gnu::section(".psram_data")]] uint8_t TextPrintData[320*200];
+[[gnu::section(".psram_uninitialised.x")]] uint8_t TextPrintData[320*200];
 #endif
 GraphicBufferClass *PseudoSeenBuff;
 GraphicBufferClass *TextPrintBuffer;

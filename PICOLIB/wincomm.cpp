@@ -13,7 +13,7 @@ WinModemClass *SerialPort = NULL;
 
 // TODO: actually test size/placement
 #define UART_BUFFFER_SIZE 2048
-[[gnu::section(".psram_data")]] static uint8_t uart_buffer[UART_BUFFFER_SIZE];
+[[gnu::section(".psram_uninitialised.x")]] static uint8_t uart_buffer[UART_BUFFFER_SIZE];
 
 
 #ifdef uart_default

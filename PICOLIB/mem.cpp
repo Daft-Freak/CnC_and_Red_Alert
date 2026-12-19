@@ -9,13 +9,22 @@
 void (*Memory_Error)(void) = NULL;
 void (*Memory_Error_Exit)(char *string) = NULL;
 
-extern uint8_t __PsramHeapStart;
-extern uint8_t __PsramHeapEnd;
+extern uint8_t __psram_start__;
+extern uint8_t __psram_end__; // this is the end of the static data
 
-void PSRAM_Alloc_Init()
+static uint8_t *psram_end; // this is the true end calculated from start and size
+
+void PSRAM_Alloc_Init(size_t size)
 {
-    uint32_t* ptr = (uint32_t*)&__PsramHeapStart;
-    *ptr = &__PsramHeapEnd - &__PsramHeapStart;
+    // calculate true end address
+    psram_end = &__psram_start__ + size;
+
+    // write the initial size of the memory chunk
+    uint32_t* ptr = (uint32_t*)&__psram_end__;
+
+    *ptr = psram_end - &__psram_end__;
+
+    printf("ps %p %p %p\n", &__psram_start__, ptr, psram_end);
 }
 
 void *PSRAM_Alloc(size_t size)
@@ -23,8 +32,8 @@ void *PSRAM_Alloc(size_t size)
     // very dumb allocator
     printf("psalloc %u\n", size);
 
-    auto ptr = &__PsramHeapStart;
-    auto end = &__PsramHeapEnd;
+    auto ptr = &__psram_end__;
+    auto end = psram_end;
 
     while(ptr < end)
     {
@@ -37,7 +46,7 @@ void *PSRAM_Alloc(size_t size)
             continue;
         }
 
-        printf("\tfree %u at %x\n", head, ptr - &__PsramHeapStart);
+        printf("\tfree %u at %x\n", head, ptr - &__psram_end__);
 
         size += 4; // header
         size = (size + 3) & ~3; // align

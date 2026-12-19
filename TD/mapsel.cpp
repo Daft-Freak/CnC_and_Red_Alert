@@ -551,7 +551,7 @@ void Map_Selection(void)
 #endif
 
 #ifdef PICO_BUILD // FIXME: really need to get the number of buffers down
-	[[gnu::section(".psram_data")]] static uint8_t europe_data[320*200];
+	[[gnu::section(".psram_uninitialised.x")]] static uint8_t europe_data[320*200];
 	GraphicBufferClass *europe = new GraphicBufferClass(SysMemPage.Get_Width(),SysMemPage.Get_Height(), europe_data);
 #else
 	GraphicBufferClass *europe = new GraphicBufferClass(SysMemPage.Get_Width(),SysMemPage.Get_Height());
