@@ -26,7 +26,30 @@ using CCMixFile = MixFileClass<CCFileClass>;
 static std::unordered_map<int32_t, const char *> name_map;
 
 // game load order, first one takes priority
-static const char *mix_priority[]
+static const char *mix_priority_td[]
+{
+	"LOCAL.MIX", //lores
+	"CCLOCAL.MIX", // hires
+	"UPDATE.MIX", // hires
+	"UPDATEC.MIX", // hires
+
+	// SC*/SS*
+
+	"GENERAL.MIX",
+	"CONQUER.MIX",
+	"TRANSIT.MIX",
+	"MOVIES.MIX",
+	"SCORES.MIX",
+	"SPEECH.MIX",
+	"SOUNDS.MIX",
+
+	// theater
+	"DESERT.MIX",
+	"TEMPERAT.MIX",
+	"WINTER.MIX"
+};
+
+static const char *mix_priority_ra[]
 {
 	// Bootstrap
 	"WOLAPI.MIX",
@@ -57,7 +80,7 @@ static const char *mix_priority[]
 };
 
 // files only used by hi/lores, but not in hi/lores.mix
-static std::set<std::string> hires_only
+static std::set<std::string> hires_only_ra
 {
 	// score screen
 	"ALIBACKH.PCX",
@@ -77,7 +100,7 @@ static std::set<std::string> hires_only
 	"TITLE.PCX",
 };
 
-static std::set<std::string> lores_only
+static std::set<std::string> lores_only_ra
 {
 	// score screen
 	"ALI-TRAN.WSA",
@@ -242,6 +265,7 @@ int main(int argc, char *argv[])
 	// filter config
 	bool hires = false;
 	bool editor = false;
+	bool td = false;
 
     // init key
     char exp_buf[512];
@@ -261,6 +285,8 @@ int main(int argc, char *argv[])
 				hires = true;
 			if(strcmp(argv[i], "--editor") == 0)
 				editor = true;
+			if(strcmp(argv[i], "--td") == 0)
+				td = true;
 		}
 		else
         	new CCMixFile(argv[i], key);
@@ -289,10 +315,13 @@ int main(int argc, char *argv[])
 			remove = true;
 
 		// additional lo/hires-only files
-		if(hires && it->second.name && lores_only.count(it->second.name))
-			remove = true;
-		else if(!hires && it->second.name && hires_only.count(it->second.name))
-			remove = true;
+		if(!td)
+		{
+			if(hires && it->second.name && lores_only_ra.count(it->second.name))
+				remove = true;
+			else if(!hires && it->second.name && hires_only_ra.count(it->second.name))
+				remove = true;
+		}
 
 		// video and palette table for a large video not referenced by the game
 		if(it->first == 0x18FF53F1 || it->first == 0x27FF53F1)
@@ -323,8 +352,20 @@ int main(int argc, char *argv[])
 		if(count > 1)
 		{
 			printf("\n%s exists in multiple mixes:\n", it->second.name);
-	
-			int prio_count = sizeof(mix_priority) / sizeof(mix_priority[0]);
+			
+			const char **mix_priority;
+			int prio_count;
+			if(td)
+			{
+				mix_priority = mix_priority_td;
+				prio_count = sizeof(mix_priority_td) / sizeof(mix_priority_td[0]);
+			}
+			else
+			{
+				mix_priority = mix_priority_ra;
+				prio_count = sizeof(mix_priority_ra) / sizeof(mix_priority_ra[0]);
+			}
+
 			int min_prio = prio_count;
 			std::unordered_multimap<int32_t, FileEntry>::iterator min_it;
 
@@ -341,8 +382,9 @@ int main(int argc, char *argv[])
 				std::transform(mix_name.begin(), mix_name.end(), mix_name.begin(), ::toupper);
 
 				int prio = 0;
-				for(auto &prio_mix_name : mix_priority)
+				for(int i = 0; i < prio_count; i++)
 				{
+					auto &prio_mix_name = mix_priority[i];
 					if(strcmp(prio_mix_name, mix_name.c_str()) == 0)
 						break;
 					prio++;
@@ -484,56 +526,60 @@ int main(int argc, char *argv[])
 		printf("new %-12s: %9i\n", name.c_str(), new_size);
 	}
 
-	// build the "container" mixes
-	std::list<const char *> redalert_files{"LOCAL.MIX", "SPEECH.MIX"};
-	std::list<const char *> main_files{"MOVIES1.MIX", "CONQUER.MIX", "RUSSIAN.MIX", "ALLIES.MIX", "SOUNDS.MIX", "SCORES.MIX", "SNOW.MIX", "INTERIOR.MIX", "TEMPERAT.MIX", "GENERAL.MIX"};
-
-	if(hires)
+	// RA has nested mixes, TD does not
+	if(!td)
 	{
-		redalert_files.push_back("HIRES.MIX");
-		redalert_files.push_back("NCHIRES.MIX");
+		// build the "container" mixes
+		std::list<const char *> redalert_files{"LOCAL.MIX", "SPEECH.MIX"};
+		std::list<const char *> main_files{"MOVIES1.MIX", "CONQUER.MIX", "RUSSIAN.MIX", "ALLIES.MIX", "SOUNDS.MIX", "SCORES.MIX", "SNOW.MIX", "INTERIOR.MIX", "TEMPERAT.MIX", "GENERAL.MIX"};
+
+		if(hires)
+		{
+			redalert_files.push_back("HIRES.MIX");
+			redalert_files.push_back("NCHIRES.MIX");
+
+			if(editor)
+				main_files.push_back("EDHI.MIX");
+		}
+		else
+		{
+			redalert_files.push_back("LORES.MIX");
+			if(editor)
+				main_files.push_back("EDLO.MIX");
+		}
 
 		if(editor)
-			main_files.push_back("EDHI.MIX");
+			redalert_files.push_back("EDITOR.MIX");
+
+		MixWriter redalert_mix, main_mix;
+
+		for(auto &filename : main_files)
+		{
+			std::ifstream file(std::string("./remixed/").append(filename).c_str(), std::ios::binary);
+			file.seekg(0, std::ios::end);
+			auto size = file.tellg();
+			file.seekg(0, std::ios::beg);
+
+			auto data = new uint8_t[size];
+			file.read((char *)data, size);
+			main_mix.addEntry(CRCEngine()(filename, strlen(filename)), size, data);
+		}
+
+		for(auto &filename : redalert_files)
+		{
+			std::ifstream file(std::string("./remixed/").append(filename).c_str(), std::ios::binary);
+			file.seekg(0, std::ios::end);
+			auto size = file.tellg();
+			file.seekg(0, std::ios::beg);
+
+			auto data = new uint8_t[size];
+			file.read((char *)data, size);
+			redalert_mix.addEntry(CRCEngine()(filename, strlen(filename)), size, data);
+		}
+
+		main_mix.write("./remixed/MAIN.MIX");
+		redalert_mix.write("./remixed/REDALERT.MIX");
 	}
-	else
-	{
-		redalert_files.push_back("LORES.MIX");
-		if(editor)
-			main_files.push_back("EDLO.MIX");
-	}
-
-	if(editor)
-		redalert_files.push_back("EDITOR.MIX");
-
-	MixWriter redalert_mix, main_mix;
-
-	for(auto &filename : main_files)
-	{
-		std::ifstream file(std::string("./remixed/").append(filename).c_str(), std::ios::binary);
-		file.seekg(0, std::ios::end);
-		auto size = file.tellg();
-		file.seekg(0, std::ios::beg);
-
-		auto data = new uint8_t[size];
-		file.read((char *)data, size);
-		main_mix.addEntry(CRCEngine()(filename, strlen(filename)), size, data);
-	}
-
-	for(auto &filename : redalert_files)
-	{
-		std::ifstream file(std::string("./remixed/").append(filename).c_str(), std::ios::binary);
-		file.seekg(0, std::ios::end);
-		auto size = file.tellg();
-		file.seekg(0, std::ios::beg);
-
-		auto data = new uint8_t[size];
-		file.read((char *)data, size);
-		redalert_mix.addEntry(CRCEngine()(filename, strlen(filename)), size, data);
-	}
-
-	main_mix.write("./remixed/MAIN.MIX");
-	redalert_mix.write("./remixed/REDALERT.MIX");
 
 	// because we unlinked, these are going to leak
 	for(auto &file : mix_files)
