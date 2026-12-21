@@ -238,7 +238,7 @@ static bool is_shp(const char *filename, const uint8_t *data)
 	if(strcmp(ext, ".SHP") == 0)
 		return true;
 
-	// some od the theater files are shapes
+	// some of the theater files are shapes
 	if(strcmp(ext, ".TEM") == 0 || strcmp(ext, ".SNO") == 0 || strcmp(ext, ".INT") == 0)
 	{
 		auto header = (const SHPFile::Header *)data;
@@ -248,6 +248,10 @@ static bool is_shp(const char *filename, const uint8_t *data)
 
 		return true;
 	}
+
+	// TD radar shapes
+	if(strcmp(filename, "RADAR.GDI") == 0 || strcmp(filename, "RADAR.NOD") == 0 || strcmp(filename, "RADAR.JP") == 0)
+		return true;
 
 	return false;
 }
