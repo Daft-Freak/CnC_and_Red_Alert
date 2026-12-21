@@ -197,6 +197,13 @@ void * SpeechBuffer;
 
 
 /***************************************************************************
+**	The theater specific mixfiles are cached into the buffer pointed to by
+**	this global.
+*/
+Buffer * TheaterBuffer;
+
+
+/***************************************************************************
 **	This is a running accumulation of the number of ticks that were unused.
 ** This accumulates into a useful value that contributes to a
 **	histogram of game performance.

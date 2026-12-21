@@ -643,6 +643,16 @@ bool Init_Game(int , char *[])
 	Call_Back();
 
 	/*
+	**	Allocate the theater buffer block.
+	*/
+#ifdef PICO_BUILD
+	TheaterBuffer = new Buffer(new(MEM_FIXED_HEAP) char[THEATER_BUFFER_SIZE], THEATER_BUFFER_SIZE);
+#else
+	TheaterBuffer = new Buffer(THEATER_BUFFER_SIZE);
+#endif
+	assert(TheaterBuffer != NULL);
+
+	/*
 	**	WWLIB bug: MouseState is in some undefined state; show the mouse until
 	**	it really shows.
 	*/

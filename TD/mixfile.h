@@ -39,6 +39,7 @@
 #define MIXFILE_H
 
 #include	<wwlib32.h>
+#include	"buff.h"
 #include	"link.h"
 
 class MixFileClass : public LinkClass 
@@ -52,7 +53,7 @@ class MixFileClass : public LinkClass
 		static bool Free(char const *filename);
 		static void Free_All(void);
 		void Free(void);
-		bool Cache(void);
+		bool Cache(Buffer const * buffer = NULL);
 		static bool Cache(char const *filename);
 		static bool Offset(char const *filename, void ** realptr = 0, MixFileClass ** mixfile = 0, long * offset = 0, long * size = 0);
 		static void const * Retrieve(char const *filename);
@@ -78,9 +79,15 @@ class MixFileClass : public LinkClass
 		} FileHeader;
 #pragma pack(pop)
 
+		/*
+		**	If the cached memory block was allocated by this routine, then this
+		**	flag will be true.
+		*/
+		unsigned IsAllocated:1;
+
 		int Count;							// Number of sub-blocks.
 		long DataSize;						// Size of raw data.
-		SubBlock * Buffer;				// Array of sub blocks (could be in EMS).
+		SubBlock * HeaderBuffer;				// Array of sub blocks (could be in EMS).
 		void *Data;							// Pointer to raw data.
 
 		static MixFileClass * First;

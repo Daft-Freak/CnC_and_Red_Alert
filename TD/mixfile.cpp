@@ -127,11 +127,12 @@ MixFileClass::~MixFileClass(void)
 	if (Filename) {
 		free((char *)Filename);
 	}
-	if (Data) {
+	if (Data && IsAllocated) {
 		delete [] Data;
+		IsAllocated = false;
 	}
-	if (Buffer) {
-		delete [] Buffer;
+	if (HeaderBuffer) {
+		delete [] HeaderBuffer;
 	}
 
 	/*
@@ -169,9 +170,10 @@ MixFileClass::MixFileClass(char const *filename)
 	/*
 	**	Load in the control block. It always remains resident.
 	*/
+	IsAllocated = false;
 	Data = 0;
 	Count = 0;
-	Buffer = 0;
+	HeaderBuffer = 0;
 	file.Set_Name(filename);
 	Filename = strdup(file.File_Name());
 
@@ -192,9 +194,9 @@ MixFileClass::MixFileClass(char const *filename)
 		**	Load up the offset control array. This could be located in
 		**	EMS if possible.
 		*/
-		Buffer = new SubBlock [Count];
-		if (Buffer) {
-			file.Read(Buffer, Count * sizeof(SubBlock));
+		HeaderBuffer = new SubBlock [Count];
+		if (HeaderBuffer) {
+			file.Read(HeaderBuffer, Count * sizeof(SubBlock));
 		}
 		file.Close();
 	} else {
@@ -325,18 +327,32 @@ bool MixFileClass::Cache(char const *filename)
  * HISTORY:                                                                                    *
  *   08/08/1994 JLB : Created.                                                                 *
  *=============================================================================================*/
-bool MixFileClass::Cache(void)
+bool MixFileClass::Cache(Buffer const * buffer)
 {
 	if (Data) return(true);
 
 #ifdef PICO_BUILD
-	// no nesting or buffers here, unlike RA
-	uint32_t start = sizeof(SubBlock) * Count + sizeof(FileHeader);
-	Data = (void *)Pico_Flash_Cache(Filename, start, DataSize);
-	return Data != NULL;
+	if(!buffer) {
+		// no nesting here, unlike RA
+		uint32_t start = sizeof(SubBlock) * Count + sizeof(FileHeader);
+		Data = (void *)Pico_Flash_Cache(Filename, start, DataSize);
+		return Data != NULL;
+	}
 #endif
 
-	Data = new char [DataSize];
+	/*
+	**	If a buffer was supplied (and it is big enough), then use it as the data block
+	**	pointer. Otherwise, the data block must be allocated.
+	*/
+	if (buffer != NULL) {
+		if (buffer->Get_Size() == 0 || buffer->Get_Size() >= DataSize) {
+			Data = buffer->Get_Buffer();
+		}
+	} else {
+		Data = new char [DataSize];
+		IsAllocated = true;
+	}
+
 	if (Data) {
 		CCFileClass file(Filename);
 
@@ -366,6 +382,7 @@ bool MixFileClass::Cache(void)
 	Fatal("Unable to load \"%s\".", Filename);
 #endif
 #endif
+	IsAllocated = false;
 	return(false);
 }
 
@@ -389,9 +406,10 @@ bool MixFileClass::Cache(void)
  *=============================================================================================*/
 void MixFileClass::Free(void)
 {
-	if (Data) {
+	if (Data && IsAllocated) {
 		delete [] Data;
 		Data = 0;
+		IsAllocated = false;
 	}
 }
 
@@ -495,7 +513,7 @@ bool MixFileClass::Offset(char const *filename, void ** realptr, MixFileClass **
 		**	Binary search for the file in this mixfile. If it is found, then extract the
 		**	appropriate information and store it in the locations provided and then return.
 		*/
-		block = (SubBlock *)bsearch(&key, ptr->Buffer, ptr->Count, sizeof(SubBlock), compfunc);
+		block = (SubBlock *)bsearch(&key, ptr->HeaderBuffer, ptr->Count, sizeof(SubBlock), compfunc);
 		if (block) {
 			if (mixfile) *mixfile = ptr;
 			if (size) *size = block->Size;

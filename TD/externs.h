@@ -38,6 +38,7 @@
 #ifndef EXTERNS_H
 #define EXTERNS_H
 
+#include	"buff.h"
 #include	"cell.h"
 
 #ifdef SCENARIO_EDITOR
@@ -109,6 +110,7 @@ extern StructType					SabotagedType;
 extern bool							TempleIoned;
 extern long							Frame;
 extern void *						SpeechBuffer;
+extern Buffer *						TheaterBuffer;
 extern int							PreserveVQAScreen;
 extern bool							BreakoutAllowed;
 extern bool							Brokeout;

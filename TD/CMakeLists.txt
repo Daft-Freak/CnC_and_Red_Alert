@@ -158,6 +158,7 @@ set(TD_SOURCES
     face.cpp
 
     # also need these
+	../RA/buff.cpp
     ../RA/lcwuncmp.cpp
     ../RA/2keyfbuf.cpp
 	../RA/winasm.cpp

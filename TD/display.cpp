@@ -384,7 +384,7 @@ void DisplayClass::Init_Theater(TheaterType theater)
 			delete TheaterData;
 		}
 		TheaterData = new MixFileClass(fullname);
-		TheaterData->Cache();
+		TheaterData->Cache(TheaterBuffer);
 	}
 
 #endif
