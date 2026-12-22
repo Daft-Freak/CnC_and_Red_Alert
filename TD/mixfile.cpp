@@ -331,15 +331,6 @@ bool MixFileClass::Cache(Buffer const * buffer)
 {
 	if (Data) return(true);
 
-#ifdef PICO_BUILD
-	if(!buffer) {
-		// no nesting here, unlike RA
-		uint32_t start = sizeof(SubBlock) * Count + sizeof(FileHeader);
-		Data = (void *)Pico_Flash_Cache(Filename, start, DataSize);
-		return Data != NULL;
-	}
-#endif
-
 	/*
 	**	If a buffer was supplied (and it is big enough), then use it as the data block
 	**	pointer. Otherwise, the data block must be allocated.
@@ -349,8 +340,13 @@ bool MixFileClass::Cache(Buffer const * buffer)
 			Data = buffer->Get_Buffer();
 		}
 	} else {
+#ifdef PICO_BUILD
+		// allocate in PSRAM (assuming the remaining mix files are never freed)
+		Data = new(MEM_FIXED_HEAP) char [DataSize];
+#else
 		Data = new char [DataSize];
 		IsAllocated = true;
+#endif
 	}
 
 	if (Data) {
